@@ -35,3 +35,11 @@ html[data-gift] .hero .btn.primary{background:#fff;color:#47126B}
 .picked li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--sep)}
 .picked small{display:block;color:var(--label-2);font-size:var(--fs-footnote)}
 @media (prefers-reduced-motion:reduce){.zoom-in{transition:none}}
+/* Only the screen you are on is highlighted in the tab bar. */
+html[data-gift] #tabbar button.start:not(.on)>span:not(.cir){color:var(--label-2);font-weight:500}
+/* Log page: search first, a smaller body map, then a short tappable list. */
+.gift .log-search{width:100%;min-height:48px;margin-bottom:16px}
+.gift .zoom .bm-v{max-height:240px}
+.results{list-style:none;padding:0;margin:0}
+.results button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:48px;padding:8px 0;text-align:start;border-bottom:1px solid var(--sep);color:var(--label)}
+.results small{flex:none;font-size:var(--fs-caption);color:var(--acc-ink)}

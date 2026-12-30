@@ -35,7 +35,12 @@ export default function GoalRecovery({ S }) {
   return <div className="card">
     <CardHead icon="moon" tint="var(--green)" eyebrow="For your goal" title="Recovery today" />
     <Segmented className="seg-inline" options={GOAL_OPTIONS} value={S.recoveryGoal || 'muscle'} onChange={v => update(s => { s.recoveryGoal = v })} />
-    {!(Number(S.heightCm) > 0) && <Button size="sm" variant="ghost" onClick={() => update(s => { s.heightCm = 170 })}>Add your height</Button>}
+    {/* Saved on leaving the box, so a half-typed "1" never counts as a height. */}
+    {!(Number(S.heightCm) > 0) && <label>Your height (cm)
+      <input className="input" type="number" inputMode="numeric" min="100" max="250"
+        onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
+        onBlur={e => { const v = Number(e.target.value); if (v >= 100 && v <= 250) update(s => { s.heightCm = v }) }} />
+    </label>}
     {Number(S.heightCm) > 0 && <Stepper label="Height (cm)" value={Number(S.heightCm)} step={1} onChange={v => update(s => { if (v > 0) s.heightCm = v })} />}
     {!weightKg && <div className="small muted">Add your body weight to see a protein range.</div>}
     <ul className="small">{tips.map(x => <li key={x}>{x}</li>)}</ul>

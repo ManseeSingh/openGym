@@ -5,13 +5,14 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import BodyMap from '../components/BodyMap.jsx'
 import { Button } from '../components/ui.jsx'
-import { allExercises, isCardio, isHold } from '../lib/exercises.ts'
+import { allExercises, isCardio, isHold, searchExercises } from '../lib/exercises.ts'
 import { MUSCLE_NAME, musclesOf } from '../lib/muscles.ts'
 import { buildLoggedWorkout, appendLoggedWorkout, findDuplicate } from '../lib/log-workout.ts'
 import { todayISO, capFirst } from '../lib/format.ts'
 
 const WHOLE = 'whole'
 const byName = (a, b) => a.n.localeCompare(b.n)
+const PAGE = 8
 
 export default function Log() {
   const S = useStore(s => s.S)
@@ -21,6 +22,8 @@ export default function Log() {
   const [part, setPart] = useState(null)
   const [origin, setOrigin] = useState('50% 50%')
   const [exId, setExId] = useState('')
+  const [query, setQuery] = useState('')
+  const [limit, setLimit] = useState(PAGE)
   const [form, setForm] = useState({ sets: 3, reps: 10, weight: '', minutes: 20 })
   const [list, setList] = useState([])
   const [date, setDate] = useState(todayISO())
@@ -30,15 +33,18 @@ export default function Log() {
     if (!part) return []
     return catalog.filter(e => part === WHOLE ? e.bp === 'cardio' || e.bp === 'full body' : musclesOf(e)[part] >= 1).sort(byName)
   }, [catalog, part])
-  const used = useMemo(() => {
-    const ids = new Set((S.workouts || []).flatMap(w => (w.entries || []).map(e => e.id)))
-    return options.filter(e => ids.has(e.id))
-  }, [options, S.workouts])
-  const ex = options.find(e => e.id === exId)
+  const done = useMemo(() => new Set((S.workouts || []).flatMap(w => (w.entries || []).map(e => e.id))), [S.workouts])
+  // A search looks inside the tapped part, or everywhere when none is tapped. Done before comes first.
+  const results = useMemo(() => {
+    const q = query.trim()
+    const found = q ? searchExercises(part ? options : catalog, q) : options
+    return [...found.filter(e => done.has(e.id)), ...found.filter(e => !done.has(e.id))]
+  }, [query, part, options, catalog, done])
+  const ex = catalog.find(e => e.id === exId)
   const cardio = ex && isCardio(ex)
   const hold = ex && isHold(ex)
 
-  const choose = p => { setPart(p); setExId('') }
+  const choose = p => { setPart(p); setExId(''); setQuery(''); setLimit(PAGE) }
   // Where the finger landed, so the zoom goes toward that part.
   const aim = e => {
     const box = e.currentTarget.getBoundingClientRect()
@@ -50,6 +56,7 @@ export default function Log() {
       : { [hold ? 'seconds' : 'reps']: Number(form.reps), ...(Number(form.weight) > 0 ? { weight: Number(form.weight) } : {}) }
     setList([...list, { exercise: ex.id, name: capFirst(ex.n), sets: cardio ? [set] : Array.from({ length: n }, () => set) }])
     setExId('')
+    setQuery('')
   }
   const save = () => {
     const st = useStore.getState().S
@@ -65,31 +72,40 @@ export default function Log() {
   </label>
 
   return <div className="narrow gift">
-    <div className="hdr"><div><h1>Log workout</h1><div className="sub">{part ? (part === WHOLE ? 'Whole body and cardio' : MUSCLE_NAME[part]) : 'Tap what you trained'}</div></div></div>
-    <div className="zoom" onClickCapture={aim}>
-      <div className={'zoom-in' + (part && part !== WHOLE ? ' on' : '')} style={{ transformOrigin: origin }}>
-        <BodyMap body={S.body} selected={part} onMuscle={choose} />
-      </div>
-    </div>
-    <div className="zoom-actions">
-      <Button size="sm" variant={part === WHOLE ? 'primary' : 'tinted'} onClick={() => choose(WHOLE)}>Whole body / cardio</Button>
-      {part && <Button size="sm" variant="ghost" onClick={() => choose(null)}>Zoom out</Button>}
-    </div>
+    <div className="hdr"><div><h1>Log workout</h1><div className="sub">{part ? (part === WHOLE ? 'Whole body and cardio' : MUSCLE_NAME[part]) : 'Search, or tap what you trained'}</div></div></div>
+    <input className="input log-search" type="search" aria-label="Search exercises" value={query}
+      placeholder={part && part !== WHOLE ? `Search ${MUSCLE_NAME[part].toLowerCase()} exercises` : 'Search exercises'}
+      onChange={e => { setQuery(e.target.value); setExId(''); setLimit(PAGE) }} />
 
-    {part && <section className="card">
-      <label>Exercise
-        <select className="input" value={exId} onChange={e => setExId(e.target.value)}>
-          <option value="">Choose from {options.length}</option>
-          {used.length > 0 && <optgroup label="Done before">{used.map(e => <option key={e.id} value={e.id}>{capFirst(e.n)}</option>)}</optgroup>}
-          <optgroup label="All">{options.map(e => <option key={e.id} value={e.id}>{capFirst(e.n)}</option>)}</optgroup>
-        </select>
-      </label>
-      {ex && <>
-        <div className="fields">
-          {cardio ? field('minutes', 'Minutes') : <>{field('sets', 'Sets')}{field('reps', hold ? 'Seconds' : 'Reps')}{field('weight', `Weight (${S.unit})`)}</>}
+    {!query && !ex && <>
+      <div className="zoom" onClickCapture={aim}>
+        <div className={'zoom-in' + (part && part !== WHOLE ? ' on' : '')} style={{ transformOrigin: origin }}>
+          <BodyMap body={S.body} selected={part} onMuscle={choose} />
         </div>
-        <Button variant="tinted" onClick={add}>Add exercise</Button>
-      </>}
+      </div>
+      <div className="zoom-actions">
+        <Button size="sm" variant={part === WHOLE ? 'primary' : 'tinted'} onClick={() => choose(WHOLE)}>Whole body / cardio</Button>
+        {part && <Button size="sm" variant="ghost" onClick={() => choose(null)}>Zoom out</Button>}
+      </div>
+    </>}
+
+    {!ex && (part || query.trim()) && <section className="card">
+      <h2>{results.length === 1 ? '1 exercise' : `${results.length} exercises`}</h2>
+      {!results.length && <p>Nothing matches. Try a shorter word.</p>}
+      <ul className="results">{results.slice(0, limit).map(e => <li key={e.id}>
+        <button type="button" onClick={() => setExId(e.id)}>
+          <span>{capFirst(e.n)}</span>{done.has(e.id) && <small>Done before</small>}
+        </button>
+      </li>)}</ul>
+      {results.length > limit && <Button size="sm" variant="ghost" onClick={() => setLimit(limit + 24)}>Show more</Button>}
+    </section>}
+
+    {ex && <section className="card">
+      <div className="gift-row"><h2>{capFirst(ex.n)}</h2><Button size="sm" variant="ghost" onClick={() => setExId('')}>Change</Button></div>
+      <div className="fields">
+        {cardio ? field('minutes', 'Minutes') : <>{field('sets', 'Sets')}{field('reps', hold ? 'Seconds' : 'Reps')}{field('weight', `Weight (${S.unit})`)}</>}
+      </div>
+      <Button variant="primary" onClick={add}>Add exercise</Button>
     </section>}
 
     {list.length > 0 && <section className="card">

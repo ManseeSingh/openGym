@@ -20,8 +20,7 @@ describe('gift screens', () => {
   it('logs a cardio session without a timer', () => {
     const el = mount(<Log />)
     click(el, /cardio/i)
-    const select = el.querySelector('select')
-    act(() => { select.value = select.querySelectorAll('option')[1].value; select.dispatchEvent(new Event('change', { bubbles: true })) })
+    act(() => el.querySelector('.results button').click())
     click(el, /Add exercise/)
     click(el, /Save workout/)
     expect(useStore.getState().S.workouts).toHaveLength(1)
