@@ -37,6 +37,7 @@ import { SeasonDeco } from '../components/Seasonal.jsx'
 import { WrappedHomeCard } from '../components/WrappedEntry.jsx'
 import { DeloadCard } from '../components/DeloadCard.jsx'
 import RecoveryHint from '../components/RecoveryHint.jsx'
+import GoalRecovery from '../components/GoalRecovery.jsx'
 import { FastingLine } from '../components/SisterApps.jsx'
 import { ChallengesCard } from '../components/Challenges.jsx'
 import { MeasurementsCard } from '../components/MeasurementsCard.jsx'
@@ -287,6 +288,8 @@ export default function Home() {
       { id: 'recap', node: <RecapHomeCard S={S} /> },
       // What has rested and what is still recovering, kindly (lib/recovery-hint.js).
       { id: 'recovery', node: on('health') && <RecoveryHint S={S} /> },
+      // Gift edition: tips for the chosen goal (lib/goal-recovery.js).
+      { id: 'goalrecovery', node: <GoalRecovery S={S} /> },
       // A deload week now or next, or a lighter week suggested (lib/deload-cycle.js).
       { id: 'deload', node: <DeloadCard S={S} /> },
       // This month's three challenges and how far you are (lib/challenges.js).
