@@ -1,3 +1,4 @@
+import { GIFT } from './gift.js'
 // Seasonal themes (v1.4.3): a little decoration for a few weeks a year. Halloween first, then
 // Christmas (v1.4.4) with its advent calendar (lib/advent.js).
 //
@@ -86,6 +87,7 @@ export function themeOn(S, id, now = seasonNow()) {
 
 /** The theme showing now, or null. The first in the list wins if two ever overlap. */
 export function activeSeason(S, now = seasonNow()) {
+  if (GIFT) return null
   // Settings → Modules: Seasonal themes off is no theme at all, whatever each one is set to.
   if (!isOn(S, 'seasonal')) return null
   return THEMES.find(th => themeOn(S, th.id, now))?.id || null

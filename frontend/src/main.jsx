@@ -11,6 +11,8 @@ import { registerDailyFormSource } from './lib/daily-form.js'
 import './admin.css'
 import './coach.css'
 import './index.css'
+import './gift.css'
+import { GIFT } from './lib/gift.js'
 import { hideBoot, handOverFromLaunchScreen } from './lib/boot.js'
 import { guardFocusZoom } from './lib/viewport-zoom.js'
 import { initBuildCaps } from './lib/channel.js'
@@ -19,6 +21,7 @@ import { applyDisplay } from './lib/display-prefs.js'
 
 // App.jsx restores per-route scroll itself; the browser's own attempt races it.
 // A script that dies before the app draws would otherwise leave the boot logo lifting forever.
+if (GIFT) { document.documentElement.dataset.gift = ''; document.title = 'Manoj\'s Tracker' }
 window.addEventListener('error', hideBoot, { once: true })
 handOverFromLaunchScreen()
 

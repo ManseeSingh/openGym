@@ -57,6 +57,9 @@ import { useTourOffer } from './lib/tour-offer.js'
 import { exitWorkoutEdit, beginWorkout, bwSheet, finishWorkoutNow, confirmSheet } from './sheets.jsx'
 import { BrandMark } from './components/BrandLogo.jsx'
 import TabBar from './components/TabBar.jsx'
+import Dashboard from './views/Dashboard.jsx'
+import Log from './views/Log.jsx'
+import { GIFT } from './lib/gift.js'
 import { startOrPreview, startPickerSheet } from './components/StartSheets.jsx'
 import ScrollTopButton from './components/ScrollTopButton.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
@@ -401,7 +404,8 @@ function Shell() {
 
   const view = l => (!authed ? <Login /> : needsMobileOnboarding ? <MobileOnboarding /> : permSteps ? <PermissionSteps /> : (
     <Routes location={l}>
-      <Route path="/home" element={<Home />} />
+      <Route path="/home" element={GIFT ? <Dashboard /> : <Home />} />
+      <Route path="/log" element={<Log />} />
       {/* A module switched off (Settings → Modules, lib/modules.js) takes its screens with it: the
           route falls through to the catch-all redirect below. The data stays where it is. */}
       {isOn(S, 'checkin') && <Route path="/checkin" element={<CheckIn />} />}
@@ -409,10 +413,10 @@ function Shell() {
       <Route path="/plan/r/:id" element={<RoutineEdit />} />
       <Route path="/plan/programmes" element={<Programmes />} />
       <Route path="/plan/prog/:id" element={<ProgrammeEdit />} />
-      <Route path="/workout" element={<Workout />} />
+      <Route path="/workout" element={GIFT && !(S.active?.editingWorkoutId || S.active?.backfill) ? <Navigate to="/log" replace /> : <Workout />} />
       <Route path="/stats" element={<Stats />} />
       <Route path="/history" element={<History />} />
-      <Route path="/library" element={<Library />} />
+      <Route path="/library" element={GIFT ? <Navigate to="/log" replace /> : <Library />} />
       <Route path="/muscles" element={<Muscles />} />
       {isOn(S, 'community') && <Route path="/community" element={<Community />} />}
       <Route path="/structural-balance" element={<StructuralBalance />} />

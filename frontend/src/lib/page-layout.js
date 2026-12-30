@@ -16,6 +16,7 @@
 // The labels are existing strings, translated where they are shown (t(label)). `needs` is the
 // module (Settings → Modules) a card belongs to: with it off the card is not offered at all.
 
+import { GIFT } from './gift.js'
 import { recapPeriod } from './recap-period.ts'
 import { isOn } from './modules.js'
 
@@ -144,6 +145,8 @@ export function layoutOf(S, page) {
   const only = v => [...new Set(list(v).filter(id => known.has(id)))]
   const hidden = only(raw.hidden)
   for (const c of PAGES[page] || []) if (c.legacy && S && S[c.legacy] === false && !hidden.includes(c.id)) hidden.push(c.id)
+  // Manoj's Tracker: Stats leaves out the game-like and prompt cards.
+  if (GIFT && page === 'stats') hidden.push(...['streak', 'challenges', 'dailyform', 'activity'].filter(id => !hidden.includes(id)))
   return { order: only(raw.order), hidden, folded: only(raw.folded).filter(id => !hidden.includes(id)) }
 }
 
