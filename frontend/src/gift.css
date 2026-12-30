@@ -43,3 +43,7 @@ html[data-gift] #tabbar button.start:not(.on)>span:not(.cir){color:var(--label-2
 .results{list-style:none;padding:0;margin:0}
 .results button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:48px;padding:8px 0;text-align:start;border-bottom:1px solid var(--sep);color:var(--label)}
 .results small{flex:none;font-size:var(--fs-caption);color:var(--acc-ink)}
+/* Thumb-sized buttons, visible input boxes, lists that stay inside their card. */
+html[data-gift] .btn.sm{min-height:44px}
+.gift .card .input{width:100%;min-height:48px;background:var(--surface-2)}
+.gift .card ul.small{margin:16px 0;padding-inline-start:16px}

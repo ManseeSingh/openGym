@@ -45,10 +45,10 @@ export default function Log() {
   const hold = ex && isHold(ex)
 
   const choose = p => { setPart(p); setExId(''); setQuery(''); setLimit(PAGE) }
-  // Where the finger landed, so the zoom goes toward that part.
+  // Zoom onto the tapped figure (front left, back right) at the finger's height, so it is never cut in half.
   const aim = e => {
     const box = e.currentTarget.getBoundingClientRect()
-    if (e.clientX) setOrigin(`${((e.clientX - box.left) / box.width) * 100}% ${((e.clientY - box.top) / box.height) * 100}%`)
+    if (e.clientX) setOrigin(`${e.clientX - box.left < box.width / 2 ? 0 : 100}% ${((e.clientY - box.top) / box.height) * 100}%`)
   }
   const add = () => {
     const n = Math.min(20, Math.max(1, Math.round(Number(form.sets) || 1)))
